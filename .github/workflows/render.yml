@@ -1,0 +1,118 @@
+name: Render video
+# Dua tahap dalam satu file:
+# - Push film/engine/alat  -> tahap CEK saja (cek-prop + gambar cek, tanpa render penuh)
+# - Push render-request.txt (isi: nama film) -> render PENUH, hanya setelah gambar cek dilihat
+# - Actions > Run workflow -> pilih manual mode cek/render
+on:
+  push:
+    paths:
+      - 'film/**'
+      - 'engine/**'
+      - 'alat/**'
+      - 'font/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'render-request.txt'
+  workflow_dispatch:
+    inputs:
+      film:
+        description: Nama folder di film/
+        default: senter-hp
+        required: true
+      mode:
+        description: cek = gambar cek saja, render = video penuh
+        type: choice
+        options: [cek, render]
+        default: cek
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: render-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Tentukan mode dan film
+        id: rencana
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          INPUT_FILM: ${{ inputs.film }}
+          INPUT_MODE: ${{ inputs.mode }}
+        run: |
+          set -eu
+          mode=cek
+          films=""
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            mode="$INPUT_MODE"
+            films="$INPUT_FILM"
+          else
+            base="$BEFORE"
+            if [ -z "$base" ] || ! git cat-file -e "$base^{commit}" 2>/dev/null; then
+              base="$(git rev-parse HEAD~1 2>/dev/null || echo HEAD)"
+            fi
+            berubah="$(git diff --name-only "$base" HEAD || true)"
+            echo "File berubah dari $base:"
+            echo "$berubah"
+            if printf '%s\n' "$berubah" | grep -qx 'render-request.txt'; then
+              mode=render
+              films="$(head -n 1 render-request.txt | tr -d ' \r')"
+            else
+              films="$(printf '%s\n' "$berubah" | sed -n 's#^film/\([^/]*\)/.*#\1#p' | sort -u | tr '\n' ' ')"
+            fi
+          fi
+          [ -n "$(printf '%s' "$films" | tr -d ' ')" ] || films=senter-hp
+          for film in $films; do
+            case "$film" in
+              *[!a-z0-9-]*) echo "Nama film tidak aman: $film"; exit 1 ;;
+            esac
+            if [ ! -d "film/$film" ]; then
+              echo "Folder film/$film tidak ada"
+              exit 1
+            fi
+          done
+          echo "mode=$mode" >> "$GITHUB_OUTPUT"
+          echo "films=$films" >> "$GITHUB_OUTPUT"
+          echo "Rencana: mode=$mode films=$films"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      - run: npm install --no-audit --no-fund
+      - name: Tahap cek gambar (cek-prop + gambar cek)
+        if: steps.rencana.outputs.mode == 'cek'
+        run: |
+          for film in ${{ steps.rencana.outputs.films }}; do
+            node alat/cek-prop.mjs "film/$film"
+            node alat/render.mjs "film/$film" --cek
+          done
+      - name: Unggah gambar cek
+        if: steps.rencana.outputs.mode == 'cek'
+        uses: actions/upload-artifact@v4
+        with:
+          name: gambar-cek
+          path: hasil/*-cek.jpg
+          if-no-files-found: error
+      - name: Cek mutu prop sebelum render penuh
+        if: steps.rencana.outputs.mode == 'render'
+        run: node alat/cek-prop.mjs "film/${{ steps.rencana.outputs.films }}"
+      - name: Buat audio
+        if: steps.rencana.outputs.mode == 'render'
+        run: python3 alat/audio.py "film/${{ steps.rencana.outputs.films }}"
+      - name: Render penuh
+        if: steps.rencana.outputs.mode == 'render'
+        run: node alat/render.mjs "film/${{ steps.rencana.outputs.films }}"
+      - name: Unggah video
+        if: steps.rencana.outputs.mode == 'render'
+        uses: actions/upload-artifact@v4
+        with:
+          name: video
+          path: hasil/*.mp4
+          if-no-files-found: error
