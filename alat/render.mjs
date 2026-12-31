@@ -67,7 +67,7 @@ if (argv.includes('--cek')) {
     if (f % 30 === 0) console.log(`${f}/${total}  ${((Date.now() - mulai) / 1000).toFixed(0)} dtk`);
   }
   const wav = path.join(hasil, nama + '.wav'), suara = fs.existsSync(wav) ? ['-i', wav] : [];
-  ffmpeg(['-framerate', '30', '-i', path.join(bingkaiDir, '%05d.jpg'), ...suara, '-frames:v', String(total), '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', ...(suara.length ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', path.join(hasil, nama + '.mp4')]);
+  ffmpeg(['-framerate', '30', '-i', path.join(bingkaiDir, '%05d.jpg'), ...suara, '-frames:v', String(total), '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', ...(suara.length ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', path.join(hasil, nama + '.mp4')]);
   console.log('Selesai: hasil/' + nama + '.mp4' + (suara.length ? '' : ' (tanpa suara: jalankan alat/audio.py dulu)'));
 }
 await browser.close(); server.close();
