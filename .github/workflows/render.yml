@@ -26,7 +26,7 @@ on:
         default: cek
         required: true
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: render-${{ github.ref }}
   cancel-in-progress: false
@@ -38,6 +38,14 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Dekode berkas biner (suara dan font dikirim sebagai teks base64)
+        run: |
+          for f in film/*/voice.mp3.b64; do
+            [ -f "$f" ] && base64 -d "$f" > "${f%.b64}"
+          done
+          if [ -f font/LilitaOne_400Regular.ttf.b64 ]; then
+            base64 -d font/LilitaOne_400Regular.ttf.b64 > font/LilitaOne_400Regular.ttf
+          fi
       - name: Tentukan mode dan film
         id: rencana
         env:
@@ -100,6 +108,11 @@ jobs:
           name: gambar-cek
           path: hasil/*-cek.jpg
           if-no-files-found: error
+      - name: Terbitkan gambar cek sebagai Release
+        if: steps.rencana.outputs.mode == 'cek'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "cek-${{ github.run_id }}" hasil/*-cek.jpg --title "Gambar cek ${{ github.run_number }}" --notes "Tahap cek gambar sebelum render penuh."
       - name: Cek mutu prop sebelum render penuh
         if: steps.rencana.outputs.mode == 'render'
         run: node alat/cek-prop.mjs "film/${{ steps.rencana.outputs.films }}"
@@ -116,3 +129,8 @@ jobs:
           name: video
           path: hasil/*.mp4
           if-no-files-found: error
+      - name: Terbitkan video sebagai Release
+        if: steps.rencana.outputs.mode == 'render'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "render-${{ github.run_id }}" hasil/*.mp4 --title "Render ${{ github.run_number }}" --notes "Video hasil render penuh."
