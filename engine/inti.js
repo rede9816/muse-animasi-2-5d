@@ -26,7 +26,7 @@ export async function buat(film, kanvas) {
   const adegan = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(40, L / T, 0.1, 200), g = kanvas.getContext('2d');
   kanvas.width = L; kanvas.height = T;
   const hemi = new THREE.HemisphereLight('#cfe8ff', '#7a6a55', 1.7), surya = new THREE.DirectionalLight('#fff0cf', 2.0);
-  surya.position.set(4, 7, 5); surya.castShadow = true; surya.shadow.mapSize.set(2048, 2048); surya.shadow.bias = -0.0006;
+  surya.position.set(4, 7, 5); surya.castShadow = true; surya.shadow.mapSize.set(1024, 1024); surya.shadow.bias = -0.0006;
   Object.assign(surya.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8 }); adegan.add(hemi, surya);
 
   // ---- tekstur kartu dengan cache terbatas (anti kehabisan memori) ----

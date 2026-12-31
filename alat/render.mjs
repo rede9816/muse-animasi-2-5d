@@ -4,7 +4,7 @@
 // node alat/render.mjs film/contoh --cek 0,45 -> frame tertentu
 import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http'; import crypto from 'node:crypto';
 import { execFileSync } from 'node:child_process'; import { pathToFileURL, fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer';
+import puppeteer from 'puppeteer-core';
 
 const AKAR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const argv = process.argv.slice(2), filmDir = argv[0]?.replace(/\/$/, '');
@@ -30,44 +30,73 @@ const server = http.createServer((q, s) => {
 await new Promise((r) => server.listen(0, '127.0.0.1', r));
 const url = `http://127.0.0.1:${server.address().port}/engine/index.html?film=${filmDir}`;
 
-let browser, page, total;
-async function buka() {
-  await browser?.close().catch(() => {});
-  browser = await puppeteer.launch({ headless: true, executablePath: process.env.CHROME || undefined, protocolTimeout: 240000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage'] });
-  page = await browser.newPage(); page.on('pageerror', (e) => console.error('halaman:', e.message)); page.on('console', (m) => m.type() === 'error' && console.error('konsol:', m.text()));
+// Chrome: env CHROME, lalu Chrome/Chromium bawaan sistem (runner GitHub punya
+// google-chrome), terakhir default puppeteer. puppeteer-core tidak mengunduh
+// Chromium, jadi npm install jauh lebih ringan.
+const cariChrome = () => {
+  if (process.env.CHROME && fs.existsSync(process.env.CHROME)) return process.env.CHROME;
+  for (const c of ['/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium', '/usr/bin/chromium-browser', '/opt/google/chrome/chrome'])
+    if (fs.existsSync(c)) return c;
+  return undefined;
+};
+// Frame dirender paralel oleh beberapa page dalam satu browser. Tiap frame
+// deterministik (acak berbenih), jadi hasil sama seperti render berurutan.
+const JUMLAH_PAGE = Math.max(1, Math.min(8, Number(process.env.RENDER_PAGES) || 4));
+let browser, total;
+async function bukaPage() {
+  const page = await browser.newPage();
+  page.on('pageerror', (e) => console.error('halaman:', e.message)); page.on('console', (m) => m.type() === 'error' && console.error('konsol:', m.text()));
   await page.goto(url, { waitUntil: 'load' });
   await page.waitForFunction('window.FILM || window.GALAT', { timeout: 180000 });
   const galat = await page.evaluate('window.GALAT'); if (galat) mati(galat);
+  return page;
+}
+async function buka() {
+  browser = await puppeteer.launch({ headless: true, executablePath: cariChrome(), protocolTimeout: 240000, args: ['--no-sandbox', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-dev-shm-usage', '--disable-extensions', '--mute-audio', '--no-first-run'] });
+  const page = await bukaPage();
   total = await page.evaluate('FILM.frame');
+  return page;
 }
 const jalur = (f) => path.join(bingkaiDir, String(f).padStart(5, '0') + '.jpg');
-async function satu(f) {
+// pekerja = { page }; page yang gagal dibuka ulang sendiri, page lain jalan terus
+async function satu(pekerja, f) {
   if (fs.existsSync(jalur(f))) return;
   for (let coba = 1; ; coba++) {
-    try { const d = await page.evaluate((n) => window.FILM.bingkai(n), f); fs.writeFileSync(jalur(f) + '.tmp', Buffer.from(d.split(',')[1], 'base64')); fs.renameSync(jalur(f) + '.tmp', jalur(f)); return; }
-    catch (e) { if (coba === 3) mati(`frame ${f}: ${e.message}`); console.log(`frame ${f} gagal, browser dibuka ulang (${coba})`); await buka(); }
+    try { const d = await pekerja.page.evaluate((n) => window.FILM.bingkai(n), f); const tmp = jalur(f) + '.' + process.pid + '.' + f + '.tmp'; fs.writeFileSync(tmp, Buffer.from(d.split(',')[1], 'base64')); fs.renameSync(tmp, jalur(f)); return; }
+    catch (e) { if (coba === 3) mati(`frame ${f}: ${e.message}`); console.log(`frame ${f} gagal, page dibuka ulang (${coba})`); await pekerja.page.close().catch(() => {}); pekerja.page = await bukaPage(); }
   }
 }
+// Render daftar frame dengan JUMLAH_PAGE pekerja yang menarik antrean bersama.
+async function renderSemua(daftar, pageAwal, lapor) {
+  const antre = [...daftar]; let selesai = 0; const mulai = Date.now();
+  const pekerja = [{ page: pageAwal }];
+  for (let i = 1; i < Math.min(JUMLAH_PAGE, daftar.length); i++) pekerja.push({ page: await bukaPage() });
+  console.log(`Render ${daftar.length} frame dengan ${pekerja.length} page paralel`);
+  await Promise.all(pekerja.map(async (p) => {
+    while (antre.length) {
+      const f = antre.shift();
+      await satu(p, f);
+      selesai++;
+      if (lapor && selesai % 30 === 0) console.log(`${selesai}/${daftar.length}  ${((Date.now() - mulai) / 1000).toFixed(0)} dtk`);
+    }
+  }));
+}
 const ffmpeg = (a) => execFileSync('ffmpeg', ['-v', 'error', '-y', ...a], { stdio: 'inherit' });
-await buka();
+const pageAwal = await buka();
 
 if (argv.includes('--cek')) {
   const daftar = argv[argv.indexOf('--cek') + 1];
   const film = (await import(pathToFileURL(path.join(AKAR, filmDir, 'film.js')))).default;
   const fs_ = daftar ? daftar.split(',').map(Number) : film.shot.map((s) => Math.round((s.mulai + (s.sampai - s.mulai) * 0.6) * 30));
   const tmp = path.join(hasil, nama + '-cek'); fs.rmSync(tmp, { recursive: true, force: true }); fs.mkdirSync(tmp, { recursive: true });
-  for (const [i, f] of fs_.entries()) { await satu(Math.min(f, total - 1)); fs.copyFileSync(jalur(Math.min(f, total - 1)), path.join(tmp, String(i).padStart(3, '0') + '.jpg')); }
+  await renderSemua([...new Set(fs_.map((f) => Math.min(f, total - 1)))], pageAwal, false);
+  for (const [i, f] of fs_.entries()) fs.copyFileSync(jalur(Math.min(f, total - 1)), path.join(tmp, String(i).padStart(3, '0') + '.jpg'));
   ffmpeg(['-framerate', '1', '-i', path.join(tmp, '%03d.jpg'), '-vf', `scale=360:640,tile=4x${Math.ceil(fs_.length / 4)}`, '-frames:v', '1', path.join(hasil, nama + '-cek.jpg')]);
   console.log('Lihat hasil/' + nama + '-cek.jpg (frame ' + fs_.join(', ') + ')');
 } else {
-  const mulai = Date.now();
-  for (let f = 0; f < total; f++) {
-    if (f && f % 150 === 0) await buka();          // browser disegarkan supaya memori tidak menumpuk
-    await satu(f);
-    if (f % 30 === 0) console.log(`${f}/${total}  ${((Date.now() - mulai) / 1000).toFixed(0)} dtk`);
-  }
+  await renderSemua(Array.from({ length: total }, (_, f) => f), pageAwal, true);
   const wav = path.join(hasil, nama + '.wav'), suara = fs.existsSync(wav) ? ['-i', wav] : [];
-  ffmpeg(['-framerate', '30', '-i', path.join(bingkaiDir, '%05d.jpg'), ...suara, '-frames:v', String(total), '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'medium', '-crf', '19', '-pix_fmt', 'yuv420p', ...(suara.length ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', path.join(hasil, nama + '.mp4')]);
+  ffmpeg(['-framerate', '30', '-i', path.join(bingkaiDir, '%05d.jpg'), ...suara, '-frames:v', String(total), '-vf', 'scale=in_range=full:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'veryfast', '-crf', '19', '-pix_fmt', 'yuv420p', ...(suara.length ? ['-c:a', 'aac', '-b:a', '192k', '-shortest'] : []), '-movflags', '+faststart', path.join(hasil, nama + '.mp4')]);
   console.log('Selesai: hasil/' + nama + '.mp4' + (suara.length ? '' : ' (tanpa suara: jalankan alat/audio.py dulu)'));
 }
 await browser.close(); server.close();
