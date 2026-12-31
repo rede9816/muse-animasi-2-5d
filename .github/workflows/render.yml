@@ -92,7 +92,31 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg python3-numpy
+      # Anti-lemot: apt-get pernah macet 855 dtk. Runner ubuntu-latest sudah
+      # membawa ffmpeg + python3, dan alat/audio.py kini murni Python standar
+      # (tanpa numpy), jadi apt dilewati sama sekali bila ffmpeg sudah ada.
+      - name: Pastikan ffmpeg ada (lewati apt bila sudah terpasang)
+        timeout-minutes: 5
+        run: |
+          if command -v ffmpeg >/dev/null 2>&1; then
+            echo "ffmpeg sudah ada, apt dilewati:"
+            ffmpeg -version | head -n 1
+          else
+            echo "ffmpeg belum ada, install via apt (timeout 120 dtk per perintah, satu retry)..."
+            for coba in 1 2; do
+              if sudo timeout 120 apt-get update -qq && sudo timeout 120 apt-get install -y -qq ffmpeg; then
+                break
+              fi
+              echo "Percobaan $coba gagal atau timeout"
+              if [ "$coba" = 2 ]; then
+                echo "ffmpeg gagal diinstall setelah 2 percobaan"
+                exit 1
+              fi
+              sleep 5
+            done
+            ffmpeg -version | head -n 1
+          fi
+          python3 --version
       - run: npm install --no-audit --no-fund
       - name: Tahap cek gambar (cek-prop + gambar cek)
         if: steps.rencana.outputs.mode == 'cek'
