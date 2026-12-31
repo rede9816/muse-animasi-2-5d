@@ -1,0 +1,35 @@
+---
+name: muse-animasi-2-5d
+description: Buat video kartun 2.5D vertikal (1080x1920, 30 fps) dengan aset detail buatan kode - tokoh, rumput, daun, pohon, air, batu, awan, properti baru. Pakai untuk Shorts, Reels, TikTok, FB.
+---
+# Muse Animasi 2.5D
+
+Kartu kartun bergaris tebal di dunia 3D (three.js). Semua digambar dengan kode. Jawab pengguna dalam bahasa Indonesia.
+
+## Baca dulu
+1. `referensi/aset.md` sebelum menggambar apa pun. Ini bagian terpenting.
+2. `referensi/film.md` untuk cerita, shot, kamera, API.
+   `referensi/props.md` untuk semua benda/properti (wajib).
+3. `referensi/anti-crash.md` sebelum render.
+
+0. **`referensi/data-film.md`: selalu pakai cara data ini.**
+
+## Alur (jangan dilompati)
+1. Naskah: 25 detik kira-kira 55-65 kata. Kalimat 1 = hook, selesai sebelum detik 3. Minta pengguna membuat suaranya, lalu simpan sebagai `film/<nama>/voice.mp3` dan `naskah.txt`.
+2. `cp -r film/internet-mati film/<nama>` lalu `python3 alat/waktu.py film/<nama>` untuk waktu subtitle.
+3. Daftar semua benda yang disebut naskah. Yang belum ada: gambar baru mengikuti `aset.md`.
+4. Tulis `film.js` dan `audio.json`.
+5. `node alat/render.mjs film/<nama> --cek` lalu **buka gambarnya**. Perbaiki sampai lolos daftar periksa. Minimal 2 putaran.
+6. `python3 alat/audio.py film/<nama>` lalu `node alat/render.mjs film/<nama>`.
+7. Kirim video, 3 judul, caption, dan hashtag (selalu sertakan #tahukahkamu).
+
+## Aturan keras
+- Jangan campur dengan skill/engine gaya lain (mis. zdog atau infografik datar). Satu film satu gaya.
+- Prop dibuat sebagai data (`props`), bukan gambar bebas, dan harus lolos `node alat/cek-prop.mjs film/<nama>`.
+- Pindah tempat: film 25 detik memakai minimal 4 tempat berbeda, tidak diam di satu titik.
+- Jangan ubah `engine/inti.js` untuk satu film. Aset baru masuk ke `film.js` (`aset:`) atau `engine/aset/`.
+- Jangan pakai `Math.random` atau `Date.now`. Pakai `acak(benih)`.
+- Tokoh utama selalu dari `engine/aset/tokoh.js` apa adanya.
+- Jangan memotong atau mengubah suara narasi. Gambar yang mengikuti.
+- Tanpa merek, logo, karakter milik orang lain, atau orang nyata.
+- Jangan bilang "sudah dicek" kalau gambarnya belum dibuka.

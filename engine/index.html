@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><link rel="icon" href="data:,">
+<style>@font-face{font-family:Lilita;src:url(/font/LilitaOne_400Regular.ttf)}body{margin:0;background:#000}canvas{width:100vw;max-width:540px}</style>
+<canvas id="k"></canvas>
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js"}}</script>
+<script type="module">
+import { buat } from '/engine/inti.js';
+try {
+  for (const [nama, url, berat] of [['Poppins', '/node_modules/@fontsource/poppins/files/poppins-latin-900-normal.woff2', '900'], ['Luckiest', '/node_modules/@fontsource/luckiest-guy/files/luckiest-guy-latin-400-normal.woff2', '400']]) document.fonts.add(await new FontFace(nama, `url(${url})`, { weight: berat }).load());
+  await document.fonts.load('80px Lilita');
+  const film = (await import('/' + new URLSearchParams(location.search).get('film') + '/film.js')).default;
+  const k = document.getElementById('k'), m = await buat(film, k);
+  window.FILM = { frame: m.frame, bingkai: (f) => { m.gambar(f); return k.toDataURL('image/jpeg', 0.92); } };
+} catch (e) { window.GALAT = String(e.stack || e); }
+</script>

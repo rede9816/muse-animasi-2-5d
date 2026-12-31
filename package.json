@@ -1,0 +1,16 @@
+{
+  "name": "muse-animasi-2-5d",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "cek": "node alat/render.mjs film/contoh --cek",
+    "render": "node alat/render.mjs film/contoh"
+  },
+  "dependencies": {
+    "@fontsource/luckiest-guy": "^5.3.1",
+    "@fontsource/poppins": "^5.3.1",
+    "puppeteer": "^23.0.0",
+    "three": "^0.160.0"
+  }
+}
