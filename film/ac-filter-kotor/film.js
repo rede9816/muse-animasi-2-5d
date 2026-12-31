@@ -131,7 +131,7 @@ export default {
   shot: [
     { mulai: 0, sampai: 2.11, tempat: 'studio:pagi', tata: 'prop', prop: "ac_panas", stiker: 'NGGAK DINGIN!' },
     { mulai: 2.11, sampai: 3.67, tempat: 'kamar:malam', tata: 'samping', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "ac_panas" },
-    { mulai: 3.67, sampai: 5.62, tempat: 'studio:malam', tata: 'sedang', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, prop: "remote_24" },
+    { mulai: 3.67, sampai: 5.62, tempat: 'studio:malam', tata: 'muka', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, prop: "balon" },
     { mulai: 5.62, sampai: 7.46, tempat: 'teras:malam', tata: 'prop', prop: "ac_panas" },
     { mulai: 7.46, sampai: 9.59, tempat: 'dapur:malam', tata: 'muka', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "balon" },
     { mulai: 9.59, sampai: 11.53, tempat: 'jalan:malam', tata: 'samping', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "remote_16" },
@@ -142,7 +142,7 @@ export default {
     { mulai: 19.4, sampai: 21.02, tempat: 'studio:pagi', tata: 'muka', tokoh: { wajah: 'kaget', kanan: 'tunjuk' }, prop: "balon" },
     { mulai: 21.02, sampai: 22.92, tempat: 'jalan:pagi', tata: 'samping', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "telepon" },
     { mulai: 22.92, sampai: 25.05, tempat: 'teras:pagi', tata: 'berdua', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, teman: { wajah: 'senang' } },
-    { mulai: 25.05, sampai: 26.88, tempat: 'dapur:siang', tata: 'jajar', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "ac_panas" },
+    { mulai: 25.05, sampai: 26.88, tempat: 'dapur:siang', tata: 'samping', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "ac_panas" },
     { mulai: 26.88, sampai: 28.69, tempat: 'studio:siang', tata: 'prop', prop: "filter_kotor", stiker: 'DEBU TEBAL!' },
     { mulai: 28.69, sampai: 30.58, tempat: 'warung:siang', tata: 'samping', tokoh: { wajah: 'kaget', kanan: 'tunjuk' }, prop: "filter_kotor" },
     { mulai: 30.58, sampai: 32.33, tempat: 'jalan:siang', tata: 'prop', prop: "ac_panas" },
