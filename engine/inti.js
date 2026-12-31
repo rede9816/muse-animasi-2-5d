@@ -21,7 +21,7 @@ export async function buat(film, kanvas) {
   const kurang = Object.entries(film.props || {}).flatMap(([n, b]) => periksa(n, b));
   if (kurang.length) throw new Error('Prop belum layak:\n' + kurang.join('\n'));
   const milik = { ...jadiAset(film.props || {}), ...film.aset }, cari = (n) => milik[n] || ASET[n];
-  const gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  const gl = new THREE.WebGLRenderer({ antialias: true }); // tanpa preserveDrawingBuffer: hasil WebGL langsung digambar ke kanvas 2D dalam tugas yang sama
   gl.setSize(L, T, false); gl.shadowMap.enabled = true; gl.shadowMap.type = THREE.PCFSoftShadowMap;
   const adegan = new THREE.Scene(), kamera = new THREE.PerspectiveCamera(40, L / T, 0.1, 200), g = kanvas.getContext('2d');
   kanvas.width = L; kanvas.height = T;

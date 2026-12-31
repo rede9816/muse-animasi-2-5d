@@ -23,6 +23,12 @@ if (!fs.existsSync(capFile) || fs.readFileSync(capFile, 'utf8') !== sidik) { for
 
 const TIPE = { '.js': 'text/javascript', '.mjs': 'text/javascript', '.html': 'text/html', '.ttf': 'font/ttf', '.png': 'image/png', '.jpg': 'image/jpeg', '.json': 'application/json', '.woff2': 'font/woff2' };
 const server = http.createServer((q, s) => {
+  if (q.method === 'POST' && q.url.startsWith('/frame/')) {
+    const f = Number(q.url.slice(7)), potong = [];
+    q.on('data', (c) => potong.push(c));
+    q.on('end', () => { const tmp = path.join(bingkaiDir, String(f).padStart(5, '0') + '.jpg.' + process.pid + '.tmp'); fs.writeFileSync(tmp, Buffer.concat(potong)); fs.renameSync(tmp, path.join(bingkaiDir, String(f).padStart(5, '0') + '.jpg')); s.writeHead(200); s.end(); });
+    return;
+  }
   const p = path.join(AKAR, decodeURIComponent(q.url.split('?')[0]));
   if (!p.startsWith(AKAR + path.sep) || !fs.existsSync(p) || fs.statSync(p).isDirectory()) { s.writeHead(404); return s.end(); }
   s.writeHead(200, { 'content-type': TIPE[path.extname(p)] || 'application/octet-stream' }); fs.createReadStream(p).pipe(s);
@@ -62,7 +68,7 @@ const jalur = (f) => path.join(bingkaiDir, String(f).padStart(5, '0') + '.jpg');
 async function satu(pekerja, f) {
   if (fs.existsSync(jalur(f))) return;
   for (let coba = 1; ; coba++) {
-    try { const d = await pekerja.page.evaluate((n) => window.FILM.bingkai(n), f); const tmp = jalur(f) + '.' + process.pid + '.' + f + '.tmp'; fs.writeFileSync(tmp, Buffer.from(d.split(',')[1], 'base64')); fs.renameSync(tmp, jalur(f)); return; }
+    try { await pekerja.page.evaluate((n) => window.FILM.bingkai(n), f); if (!fs.existsSync(jalur(f))) throw new Error('frame tidak terkirim'); return; }
     catch (e) { if (coba === 3) mati(`frame ${f}: ${e.message}`); console.log(`frame ${f} gagal, page dibuka ulang (${coba})`); await pekerja.page.close().catch(() => {}); pekerja.page = await bukaPage(); }
   }
 }

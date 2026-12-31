@@ -9,6 +9,8 @@ try {
   await document.fonts.load('80px Lilita');
   const film = (await import('/' + new URLSearchParams(location.search).get('film') + '/film.js')).default;
   const k = document.getElementById('k'), m = await buat(film, k);
-  window.FILM = { frame: m.frame, bingkai: (f) => { m.gambar(f); return k.toDataURL('image/jpeg', 0.92); } };
+  // Frame dikirim sebagai blob JPEG lewat POST ke server render lokal:
+  // tanpa base64 dan tanpa serialisasi CDP, jauh lebih ringan per frame.
+  window.FILM = { frame: m.frame, bingkai: async (f) => { m.gambar(f); const blob = await new Promise((r) => k.toBlob(r, 'image/jpeg', 0.92)); const s = await fetch('/frame/' + f, { method: 'POST', body: blob }); if (!s.ok) throw new Error('kirim frame ' + f + ' gagal: ' + s.status); return true; } };
 } catch (e) { window.GALAT = String(e.stack || e); }
 </script>

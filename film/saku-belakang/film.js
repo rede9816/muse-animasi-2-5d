@@ -1,5 +1,5 @@
 // Film sebagai DATA: HP di saku belakang lalu diduduki.
-// (dicek ulang 2026-12-31 untuk uji optimasi render; isi film tidak berubah)
+// (dicek ulang 2026-12-31 untuk uji optimasi render tahap 2; isi film tidak berubah)
 // Prop baru sebagai data: celana_saku (celana jeans, HP nongol dari saku belakang),
 // hp_retak (layar retak menjalar dari titik benturan), kursi (kursi kayu berbantalan).
 export default {
