@@ -14,10 +14,10 @@ export default {
   ],
   shot: [
     { mulai: 0, sampai: 2.4, tempat: 'jalan:pagi', tata: 'lebar', tokoh: { wajah: 'senang', gerak: 'jalan-masuk', arah: 1 }, prop: 'motor', stiker: 'BISA JALAN!' },
-    { mulai: 2.4, sampai: 4.8, tempat: 'taman:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan', arah: 1 }, prop: 'pot' },
+    { mulai: 2.4, sampai: 4.8, tempat: 'taman:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan', arah: 1 }, prop: 'payung' },
     { mulai: 4.8, sampai: 7.2, tempat: 'halte:siang', tata: 'lebar', tokoh: { wajah: 'biasa', gerak: 'jalan-dekat', arah: -1 }, prop: 'motor' },
     { mulai: 7.2, sampai: 9.6, tempat: 'warung:sore', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1, kanan: 'tunjuk' }, prop: 'kopi' },
-    { mulai: 9.6, sampai: 12.0, tempat: 'teras:sore', tata: 'berdua', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1 }, teman: { wajah: 'senang', gerak: 'jalan-dekat', arah: -1 } },
+    { mulai: 9.6, sampai: 12.0, tempat: 'teras:sore', tata: 'berdua', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1, dari: -0.78 }, teman: { wajah: 'senang', gerak: 'jalan-dekat', arah: -1, dari: 0.78 } },
     { mulai: 12.0, sampai: 14.4, tempat: 'studio:siang', tata: 'muka', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, prop: 'balon' },
   ],
 };

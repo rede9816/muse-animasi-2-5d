@@ -212,12 +212,12 @@ export async function buat(film, kanvas) {
         return;
       }
       const arah = arahData === -1 ? -1 : 1;
-      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.2, slot.x], 'jalan-dekat': [slot.x - arah * 0.78, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.2] }[mode];
+      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.05, slot.x], 'jalan-dekat': [slot.x - arah * 0.5, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.05] }[mode];
       const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
       const u = klem(lt / (s.sampai - s.mulai)), k = 0.7 * u + 0.3 * (u * u * (3 - 2 * u)); // hampir konstan, halus di ujung
       const x = lerp(dari, ke, k);
-      // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan (78px dari 900px tinggi tokoh)
-      const ayunan = 78 / 900 * slot.tinggi;
+      // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan (95px dari 900px tinggi tokoh)
+      const ayunan = 95 / 900 * slot.tinggi;
       const langkah = Math.round((Math.abs(x - dari) / (2 * ayunan) * Math.PI) % (2 * Math.PI) / (Math.PI / 24)) * (Math.PI / 24);
       const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi; // badan naik-turun mengikuti langkah
       panggung.kartu(id, 'tokoh',
