@@ -20,8 +20,14 @@ Tiap shot: `{ mulai, sampai, tempat:'warung:sore', tata, tokoh:{wajah,tangan,kan
 
 ## Gerak jalan
 `tokoh: { wajah, tangan, kanan, gerak:'jalan', arah:1 }` — karakter berjalan
-di dalam shot. `gerak`: `jalan` melintasi posisi tata, `jalan-masuk` masuk
-dari luar frame, `jalan-dekat` mendekat lalu berhenti di posisi tata,
+di dalam shot. `gerak` samping: `jalan` melintasi posisi tata, `jalan-masuk`
+masuk dari luar frame, `jalan-dekat` mendekat lalu berhenti di posisi tata,
 `jalan-keluar` pergi dari posisi tata. `arah` 1 = ke kanan, -1 = ke kiri.
-`dari`/`ke` opsional (x dunia, meter) menimpa rentang bawaan. Berlaku juga
+`dari`/`ke` opsional (x dunia, meter) menimpa rentang bawaan.
+`gerak` kedalaman: `jalan-depan` dari jauh (kecil) mendekati kamera membesar
+lalu berhenti di posisi tata, `jalan-belakang` dari posisi tata menjauhi
+kamera mengecil. Untuk dua ini `dari`/`ke` adalah z dunia (meter, negatif =
+jauh, bawaan -2,3 ke 0 atau sebaliknya); `arah` opsional membuatnya diagonal
+depan-samping. Kaki melangkah bergantian (kaki depan lebih rendah dan
+sandalnya lebih besar), tangan berayun, badan naik-turun halus. Berlaku juga
 untuk `teman`. Contoh: `film/uji-jalan`.

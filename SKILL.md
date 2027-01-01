@@ -1,8 +1,8 @@
 ---
-name: muse-animasi-2-5d
+name: 2.5d v2
 description: Buat video kartun 2.5D vertikal (1080x1920, 30 fps) dengan aset detail buatan kode - tokoh, rumput, daun, pohon, air, batu, awan, properti baru. Pakai untuk Shorts, Reels, TikTok, FB.
 ---
-# Muse Animasi 2.5D
+# 2.5d v2
 
 Kartu kartun bergaris tebal di dunia 3D (three.js). Semua digambar dengan kode. Jawab pengguna dalam bahasa Indonesia.
 
@@ -33,14 +33,20 @@ Kartu kartun bergaris tebal di dunia 3D (three.js). Semua digambar dengan kode. 
 - Jangan memotong atau mengubah suara narasi. Gambar yang mengikuti.
 - Tanpa merek, logo, karakter milik orang lain, atau orang nyata.
 - Jangan bilang "sudah dicek" kalau gambarnya belum dibuka.
+
 ## Karakter jalan (2027-01-01, permintaan Bee)
 Tokoh/teman bisa berjalan di dalam shot, sebagai data:
 `tokoh: { wajah:'senang', gerak:'jalan', arah:1 }`
-- `gerak`: `jalan` (melintasi posisi tata), `jalan-masuk` (masuk dari luar
-  frame ke posisi tata), `jalan-dekat` (mendekat lalu berhenti di posisi
+- `gerak` samping: `jalan` (melintasi posisi tata), `jalan-masuk` (masuk dari
+  luar frame ke posisi tata), `jalan-dekat` (mendekat lalu berhenti di posisi
   tata, mis. mendekati prop), `jalan-keluar` (pergi dari posisi tata).
+- `gerak` kedalaman: `jalan-depan` (dari jauh/kecil mendekati kamera membesar,
+  berhenti di posisi tata), `jalan-belakang` (dari posisi tata menjauhi kamera
+  mengecil). Bukan samping terus — campur arah jalan antar-shot.
 - `arah`: `1` ke kanan, `-1` ke kiri. Mata otomatis melirik searah jalan.
-- `dari`/`ke` (opsional, x dunia dalam meter) menimpa rentang bawaan.
+  Pada gerak kedalaman `arah` opsional dan membuatnya diagonal depan-samping.
+- `dari`/`ke` (opsional, meter) menimpa rentang bawaan: x dunia untuk gerak
+  samping, z dunia (negatif = jauh) untuk gerak kedalaman.
 - Kaki melangkah bergantian, tangan berayun berlawanan kaki, badan
   naik-turun halus; fase langkah dihitung dari jarak tempuh jadi kaki
   tidak meluncur. `kanan:'tunjuk'` tetap bisa dipakai sambil jalan

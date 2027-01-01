@@ -164,7 +164,7 @@ export async function buat(film, kanvas) {
       if (a && a.tata === q.tata) salah.push(`shot ${i + 1}: tata "${q.tata}" sama dengan shot sebelumnya`);
       for (const siapa of ['tokoh', 'teman']) {
         const o = q[siapa];
-        if (o && o.gerak && !['jalan', 'jalan-masuk', 'jalan-keluar', 'jalan-dekat'].includes(o.gerak)) salah.push(`shot ${i + 1}: gerak "${o.gerak}" tidak ada (jalan, jalan-masuk, jalan-keluar, jalan-dekat)`);
+        if (o && o.gerak && !['jalan', 'jalan-masuk', 'jalan-keluar', 'jalan-dekat', 'jalan-depan', 'jalan-belakang'].includes(o.gerak)) salah.push(`shot ${i + 1}: gerak "${o.gerak}" tidak ada (jalan, jalan-masuk, jalan-keluar, jalan-dekat, jalan-depan, jalan-belakang)`);
         if (o && o.arah !== undefined && o.arah !== 1 && o.arah !== -1) salah.push(`shot ${i + 1}: arah harus 1 (ke kanan) atau -1 (ke kiri)`);
       }
     });
@@ -199,10 +199,13 @@ export async function buat(film, kanvas) {
 
   const komposisi = (s, i, t) => {
     const T_ = TATA[s.tata], lt = t - s.mulai, k = halus(t, s.mulai, s.sampai), bicara = (film.subtitle || []).some(([a, b]) => t >= a && t <= b) ? Math.max(0, Math.sin(t * 19)) : 0;
-    // gerak jalan sebagai DATA di tokoh/teman: { gerak:'jalan'|'jalan-masuk'|'jalan-keluar'|'jalan-dekat', arah:1|-1, dari, ke }
+    // gerak jalan sebagai DATA di tokoh/teman: { gerak:'jalan'|'jalan-masuk'|'jalan-keluar'|'jalan-dekat'|'jalan-depan'|'jalan-belakang', arah:1|-1, dari, ke }
     // 'jalan' melintasi posisi tata, 'jalan-masuk' masuk dari luar frame ke posisi tata,
     // 'jalan-dekat' mendekat lalu berhenti di posisi tata, 'jalan-keluar' pergi dari posisi tata.
-    // dari/ke (meter, x dunia) menimpa rentang bawaan. Tanpa gerak, gambar sama seperti dulu.
+    // 'jalan-depan' dari jauh (kecil) mendekati kamera membesar berhenti di posisi tata,
+    // 'jalan-belakang' dari posisi tata menjauhi kamera mengecil. Untuk dua gerak kedalaman
+    // ini dari/ke adalah z dunia (meter, negatif = jauh); arah opsional membuatnya diagonal.
+    // Untuk gerak samping dari/ke adalah x dunia. Tanpa gerak, gambar sama seperti dulu.
     const orang = (id, slot, o, fase) => {
       if (!slot || o === false) return;
       const { gerak: mode, arah: arahData, dari: dariData, ke: keData, ...pose } = o;
@@ -212,13 +215,32 @@ export async function buat(film, kanvas) {
         return;
       }
       const arah = arahData === -1 ? -1 : 1;
-      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.05, slot.x], 'jalan-dekat': [slot.x - arah * 0.5, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.05] }[mode];
-      const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
       const u = klem(lt / (s.sampai - s.mulai)), k = 0.7 * u + 0.3 * (u * u * (3 - 2 * u)); // hampir konstan, halus di ujung
-      const x = lerp(dari, ke, k);
       // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan (95px dari 900px tinggi tokoh)
       const ayunan = 95 / 900 * slot.tinggi;
-      const langkah = Math.round((Math.abs(x - dari) / (2 * ayunan) * Math.PI) % (2 * Math.PI) / (Math.PI / 24)) * (Math.PI / 24);
+      const faseLangkah = (jarak) => Math.round((jarak / (2 * ayunan) * Math.PI) % (2 * Math.PI) / (Math.PI / 24)) * (Math.PI / 24);
+      if (mode === 'jalan-depan' || mode === 'jalan-belakang') {
+        // gerak kedalaman: z berubah, perspektif kamera yang membesarkan/mengecilkan
+        // tokoh dan menurunkan/menaikkan kakinya mengikuti lantai. Tinggi kartu tetap.
+        const depan = mode === 'jalan-depan' ? 1 : -1;
+        const rentangZ = depan > 0 ? [-2.3, 0] : [0, -2.3];
+        const zDari = typeof dariData === 'number' ? dariData : rentangZ[0], zKe = typeof keData === 'number' ? keData : rentangZ[1];
+        const z = lerp(zDari, zKe, k);
+        // arah yang ditulis eksplisit = diagonal: x ikut bergeser, tiba/pergi menyamping
+        const xDari = arahData === undefined || depan < 0 ? slot.x : slot.x - arah * 0.35;
+        const xKe = arahData === undefined || depan > 0 ? slot.x : slot.x + arah * 0.35;
+        const x = lerp(xDari, xKe, k);
+        const langkah = faseLangkah(Math.hypot(z - zDari, x - xDari));
+        const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi;
+        panggung.kartu(id, 'tokoh',
+          { tangan: 'jalan', ...pose, langkah, arah: 1, depan, lirik: pose.lirik ?? 0, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
+          { x, y: -0.025 * slot.tinggi + bob, z, tinggi: slot.tinggi, putar: Math.sin(langkah) * 0.02 });
+        return;
+      }
+      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.05, slot.x], 'jalan-dekat': [slot.x - arah * 0.5, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.05] }[mode];
+      const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
+      const x = lerp(dari, ke, k);
+      const langkah = faseLangkah(Math.abs(x - dari));
       const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi; // badan naik-turun mengikuti langkah
       panggung.kartu(id, 'tokoh',
         { tangan: 'jalan', ...pose, langkah, arah, lirik: pose.lirik ?? arah, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },

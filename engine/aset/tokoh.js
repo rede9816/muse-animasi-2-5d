@@ -5,21 +5,36 @@ export const ukuran = [600, 900];
 const ALIS = { senang: [-8, -8], biasa: [0, 0], kaget: [-14, -14], curiga: [14, -12], sedih: [-4, -4] };
 
 export function gambar(g, o = {}) {
-  const { kulit = '#dc9462', baju = '#1fae9a', celana = '#2f7fd6', kaki = '#6a4fb0', rambut = '#3d2c2b', wajah = 'biasa', tangan = 'turun', bicara = 0, lirik = 0, kedip = 0, langkah = null, arah = 1 } = o;
+  const { kulit = '#dc9462', baju = '#1fae9a', celana = '#2f7fd6', kaki = '#6a4fb0', rambut = '#3d2c2b', wajah = 'biasa', tangan = 'turun', bicara = 0, lirik = 0, kedip = 0, langkah = null, arah = 1, depan = 0 } = o;
   // kaki ungu, sandal jepit dengan jari. langkah = fase jalan (radian, dari inti.js):
   // kaki bergantian melangkah ke arah jalan, kaki yang menapak bergerak mundur
-  // relatif badan supaya tidak meluncur. Tanpa langkah, gambar sama seperti dulu.
-  const sandal = (x, y) => {
-    bentuk(g, elips(x, y, 66, 22), '#f3ece4', { garis: 9 });
-    for (let i = -2; i <= 2; i++) bulat(g, x + i * 21, y - 14, 13, 16, kulit, 6);
-    garis(g, [[x - 42, y - 8], [x, y - 36], [x + 42, y - 8]], TINTA, 24);
-    garis(g, [[x - 42, y - 8], [x, y - 36], [x + 42, y - 8]], '#2fbf5a', 13);
+  // relatif badan supaya tidak meluncur. depan=1 jalan mendekati kamera, depan=-1
+  // menjauhi kamera: kaki yang melangkah ke depan lebih rendah dan sandalnya lebih
+  // besar (perspektif), bergantian. Tanpa langkah, gambar sama seperti dulu.
+  const sandal = (x, y, skala = 1) => {
+    bentuk(g, elips(x, y, 66 * skala, 22 * skala), '#f3ece4', { garis: 9 });
+    for (let i = -2; i <= 2; i++) bulat(g, x + i * 21 * skala, y - 14 * skala, 13 * skala, 16 * skala, kulit, 6);
+    garis(g, [[x - 42 * skala, y - 8 * skala], [x, y - 36 * skala], [x + 42 * skala, y - 8 * skala]], TINTA, 24 * skala);
+    garis(g, [[x - 42 * skala, y - 8 * skala], [x, y - 36 * skala], [x + 42 * skala, y - 8 * skala]], '#2fbf5a', 13 * skala);
   };
   if (langkah == null) {
     for (const s of [-1, 1]) {
       const x = 300 + s * 66;
       bentuk(g, kotak(x - 28, 745, 56, 100, 18), kaki, { kilau: false });
       sandal(x + s * 8, 862);
+    }
+  } else if (depan) {
+    // urutkan: kaki yang sedang di belakang (lebih jauh dari kamera) digambar dulu
+    const urut = [-1, 1].sort((a, b) => depan * Math.sin(langkah + (a > 0 ? 0 : Math.PI)) - depan * Math.sin(langkah + (b > 0 ? 0 : Math.PI)));
+    for (const s of urut) {
+      const p = langkah + (s > 0 ? 0 : Math.PI);
+      const maju = Math.sin(p), angkat = Math.max(0, Math.cos(p)); // terangkat saat mengayun ke depan
+      const fx = 300 + s * 58 + s * depan * maju * 16;
+      const fy = 862 + depan * maju * 34 - angkat * 52; // kaki depan lebih rendah di gambar
+      const pinggul = [300 + s * 50, 738], lutut = [(pinggul[0] + fx) / 2 + s * 6, 802 - angkat * 34 + depan * maju * 12];
+      garis(g, [pinggul, lutut, [fx, fy - 16]], TINTA, 64);
+      garis(g, [pinggul, lutut, [fx, fy - 16]], kaki, 45);
+      sandal(fx, fy, 1 + depan * maju * 0.22); // sandal kaki depan lebih besar
     }
   } else {
     for (const s of [-arah, arah]) { // kaki jauh digambar dulu, kaki dekat menimpa
@@ -39,17 +54,24 @@ export function gambar(g, o = {}) {
   const belang = (c, b) => { for (let y = b.y0 + 34; y < b.y1; y += 66) { c.fillStyle = '#f4f7ee'; c.fillRect(b.x0 - 9, y, b.w + 18, 22); c.fillStyle = '#f6cf3c'; c.fillRect(b.x0 - 9, y + 36, b.w + 18, 9); } };
   const lengan = (s, pose) => {
     const bahu = [300 + s * 88, 505];
-    // pose 'jalan': tangan berayun berlawanan dengan kaki di sisi yang sama
+    // pose 'jalan': tangan berayun berlawanan dengan kaki di sisi yang sama.
+    // Jalan kedalaman (depan): tangan yang mengayun ke depan turun, masuk ke
+    // tengah, dan telapaknya membesar; yang ke belakang naik dan mengecil.
     const ayunT = pose === 'jalan' && langkah != null ? Math.sin(langkah + (s > 0 ? Math.PI : 0)) : 0;
-    const ujung = pose === 'jalan'
-      ? [300 + s * 158 + arah * ayunT * 78, 650 - Math.max(0, ayunT * arah) * 14]
-      : { turun: [300 + s * 165, 665], angkat: [300 + s * 225, 355], pinggang: [300 + s * 110, 640], pegang: [300 + s * 52, 590], tunjuk: [300 + s * 235, 505] }[pose] || [300 + s * 165, 665];
-    const siku = pose === 'jalan'
-      ? [300 + s * 150 + arah * ayunT * 32, 578]
-      : [300 + s * (pose === 'turun' ? 152 : 180), (bahu[1] + ujung[1]) / 2 + (pose === 'angkat' ? 70 : 25)];
+    const ujung = pose === 'jalan' && depan
+      ? [300 + s * 158 - s * depan * ayunT * 30, 650 + depan * ayunT * 42]
+      : pose === 'jalan'
+        ? [300 + s * 158 + arah * ayunT * 78, 650 - Math.max(0, ayunT * arah) * 14]
+        : { turun: [300 + s * 165, 665], angkat: [300 + s * 225, 355], pinggang: [300 + s * 110, 640], pegang: [300 + s * 52, 590], tunjuk: [300 + s * 235, 505] }[pose] || [300 + s * 165, 665];
+    const siku = pose === 'jalan' && depan
+      ? [300 + s * 150 - s * depan * ayunT * 12, 578 + depan * ayunT * 16]
+      : pose === 'jalan'
+        ? [300 + s * 150 + arah * ayunT * 32, 578]
+        : [300 + s * (pose === 'turun' ? 152 : 180), (bahu[1] + ujung[1]) / 2 + (pose === 'angkat' ? 70 : 25)];
     garis(g, [bahu, siku, ujung], TINTA, 70); garis(g, [bahu, siku, ujung], baju, 50);
     g.lineCap = 'butt'; g.setLineDash([16, 34]); g.strokeStyle = '#f4f7ee'; g.lineWidth = 50; g.beginPath(); g.moveTo(...bahu); g.quadraticCurveTo(...siku, ...ujung); g.stroke(); g.setLineDash([]);
-    bentuk(g, elips(ujung[0], ujung[1], 34, 34), kulit, { garis: 9 });
+    const skalaTangan = pose === 'jalan' && depan ? 1 + depan * ayunT * 0.18 : 1;
+    bentuk(g, elips(ujung[0], ujung[1], 34 * skalaTangan, 34 * skalaTangan), kulit, { garis: 9 });
     if (pose === 'tunjuk') { garis(g, [ujung, [ujung[0] + s * 58, ujung[1] - 8]], TINTA, 34); garis(g, [ujung, [ujung[0] + s * 56, ujung[1] - 8]], kulit, 18); }
   };
   // leher dan badan
