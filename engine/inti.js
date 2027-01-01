@@ -290,7 +290,8 @@ export async function buat(film, kanvas) {
       }
       if (s.stiker) stiker(s.stiker, lt);
       const sub = (film.subtitle || []).find(([a, b]) => t >= a && t <= b);
-      if (sub) subtitle(sub, t);
+      // shot jalan: subtitle diturunkan supaya kaki yang melangkah tidak tertutup teks
+      if (sub) subtitle(s.tokoh?.gerak || s.teman?.gerak ? [sub[0], sub[1], sub[2], (sub[3] ?? 1470) + 140] : sub, t);
     },
   };
 }
