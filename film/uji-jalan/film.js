@@ -28,3 +28,5 @@ export default {
 // Subtitle shot jalan otomatis diturunkan engine supaya kaki terlihat.
 
 // Putaran 2: rentang kedalaman diperbesar, ayunan kaki/tangan dipertegas.
+// Revisi Bee 2027-01-02 (terlalu cepat, kejauhan): bawaan engine diperlambat
+// dan rentang dipendekkan ±40-45%, film ini memakai bawaan baru.

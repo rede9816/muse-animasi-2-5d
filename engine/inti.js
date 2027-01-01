@@ -223,12 +223,13 @@ export async function buat(film, kanvas) {
         // gerak kedalaman: z berubah, perspektif kamera yang membesarkan/mengecilkan
         // tokoh dan menurunkan/menaikkan kakinya mengikuti lantai. Tinggi kartu tetap.
         const depan = mode === 'jalan-depan' ? 1 : -1;
-        const rentangZ = depan > 0 ? [-2.4, 0.3] : [0, -2.6];
+        // jalan santai jarak pendek (Bee: terlalu cepat, kejauhan): rentang dipendekkan ~45%
+        const rentangZ = depan > 0 ? [-1.25, 0.25] : [0, -1.35];
         const zDari = typeof dariData === 'number' ? dariData : rentangZ[0], zKe = typeof keData === 'number' ? keData : rentangZ[1];
         const z = lerp(zDari, zKe, k);
         // arah yang ditulis eksplisit = diagonal: x ikut bergeser, tiba/pergi menyamping
-        const xDari = arahData === undefined || depan < 0 ? slot.x : slot.x - arah * 0.35;
-        const xKe = arahData === undefined || depan > 0 ? slot.x : slot.x + arah * 0.35;
+        const xDari = arahData === undefined || depan < 0 ? slot.x : slot.x - arah * 0.2;
+        const xKe = arahData === undefined || depan > 0 ? slot.x : slot.x + arah * 0.2;
         const x = lerp(xDari, xKe, k);
         const langkah = faseLangkah(Math.hypot(z - zDari, x - xDari));
         const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi;
@@ -237,7 +238,7 @@ export async function buat(film, kanvas) {
           { x, y: -0.025 * slot.tinggi + bob, z, tinggi: slot.tinggi, putar: Math.sin(langkah) * 0.02 });
         return;
       }
-      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.05, slot.x], 'jalan-dekat': [slot.x - arah * 0.5, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.05] }[mode];
+      const rentang = { jalan: [slot.x - arah * 0.32, slot.x + arah * 0.32], 'jalan-masuk': [slot.x - arah * 0.6, slot.x], 'jalan-dekat': [slot.x - arah * 0.3, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 0.6] }[mode];
       const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
       const x = lerp(dari, ke, k);
       const langkah = faseLangkah(Math.abs(x - dari));

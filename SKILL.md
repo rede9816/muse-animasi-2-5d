@@ -51,4 +51,8 @@ Tokoh/teman bisa berjalan di dalam shot, sebagai data:
   naik-turun halus; fase langkah dihitung dari jarak tempuh jadi kaki
   tidak meluncur. `kanan:'tunjuk'` tetap bisa dipakai sambil jalan
   (tangan kiri tetap berayun). Tanpa `gerak`, gambar sama seperti dulu.
+- Bawaan jalan santai jarak pendek (Bee 2027-01-02: versi awal terlalu
+  cepat dan kejauhan): rentang bawaan dipendekkan ±40-45%, tokoh mulai
+  lebih dekat dan tetap relatif besar; kecepatan + frekuensi langkah ikut
+  turun sebanding. `dari`/`ke` hanya untuk kebutuhan khusus.
 - Contoh: `film/uji-jalan`.
