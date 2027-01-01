@@ -211,7 +211,7 @@ export default {
     { mulai: 8.31, sampai: 10.11, tempat: 'taman:siang', tata: 'prop', prop: "kaos_apek" },
     { mulai: 10.11, sampai: 12.01, tempat: 'jalan:siang', tata: 'muka', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "balon" },
     { mulai: 12.01, sampai: 13.8, tempat: 'halte:siang', tata: 'samping', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "keranjang_baju" },
-    { mulai: 13.8, sampai: 15.46, tempat: 'kantor:siang', tata: 'sedang', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "kardus" },
+    { mulai: 13.8, sampai: 15.46, tempat: 'kantor:siang', tata: 'sedang', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "kaos_apek" },
     { mulai: 15.46, sampai: 17.46, tempat: 'teras:siang', tata: 'berdua', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, teman: { wajah: 'senang' } },
     { mulai: 17.46, sampai: 19.38, tempat: 'dapur:siang', tata: 'samping', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "mesin_cuci_buka" },
     { mulai: 19.38, sampai: 21.7, tempat: 'studio:siang', tata: 'prop', prop: "karet_kotor", stiker: 'BERLENDIR!' },
