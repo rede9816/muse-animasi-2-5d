@@ -162,6 +162,11 @@ export async function buat(film, kanvas) {
       if (!TATA[q.tata]) salah.push(`shot ${i + 1}: tata "${q.tata}" tidak ada (${Object.keys(TATA).join(', ')})`);
       if (l < 1 || l > 4.5) salah.push(`shot ${i + 1}: lamanya ${l.toFixed(1)} dtk, harus 1-4,5`);
       if (a && a.tata === q.tata) salah.push(`shot ${i + 1}: tata "${q.tata}" sama dengan shot sebelumnya`);
+      for (const siapa of ['tokoh', 'teman']) {
+        const o = q[siapa];
+        if (o && o.gerak && !['jalan', 'jalan-masuk', 'jalan-keluar', 'jalan-dekat'].includes(o.gerak)) salah.push(`shot ${i + 1}: gerak "${o.gerak}" tidak ada (jalan, jalan-masuk, jalan-keluar, jalan-dekat)`);
+        if (o && o.arah !== undefined && o.arah !== 1 && o.arah !== -1) salah.push(`shot ${i + 1}: arah harus 1 (ke kanan) atau -1 (ke kiri)`);
+      }
     });
     const n = new Set(film.shot.map((q) => (q.tempat || 'taman').split(':')[0])).size, perlu = Math.min(5, Math.ceil(film.durasi / 6));
     if (n < perlu) salah.push(`hanya ${n} tempat, minimal ${perlu}`);
@@ -194,7 +199,31 @@ export async function buat(film, kanvas) {
 
   const komposisi = (s, i, t) => {
     const T_ = TATA[s.tata], lt = t - s.mulai, k = halus(t, s.mulai, s.sampai), bicara = (film.subtitle || []).some(([a, b]) => t >= a && t <= b) ? Math.max(0, Math.sin(t * 19)) : 0;
-    const orang = (id, slot, o, fase) => { if (!slot || o === false) return; const masuk = 0.82 + 0.18 * pop(lt, 0, 0.3); panggung.kartu(id, 'tokoh', { ...o, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 }, { x: slot.x, y: -0.025 * slot.tinggi, tinggi: slot.tinggi * masuk * (1 + 0.008 * Math.sin(t * 3 + fase)) }); };
+    // gerak jalan sebagai DATA di tokoh/teman: { gerak:'jalan'|'jalan-masuk'|'jalan-keluar'|'jalan-dekat', arah:1|-1, dari, ke }
+    // 'jalan' melintasi posisi tata, 'jalan-masuk' masuk dari luar frame ke posisi tata,
+    // 'jalan-dekat' mendekat lalu berhenti di posisi tata, 'jalan-keluar' pergi dari posisi tata.
+    // dari/ke (meter, x dunia) menimpa rentang bawaan. Tanpa gerak, gambar sama seperti dulu.
+    const orang = (id, slot, o, fase) => {
+      if (!slot || o === false) return;
+      const { gerak: mode, arah: arahData, dari: dariData, ke: keData, ...pose } = o;
+      if (!mode) {
+        const masuk = 0.82 + 0.18 * pop(lt, 0, 0.3);
+        panggung.kartu(id, 'tokoh', { ...pose, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 }, { x: slot.x, y: -0.025 * slot.tinggi, tinggi: slot.tinggi * masuk * (1 + 0.008 * Math.sin(t * 3 + fase)) });
+        return;
+      }
+      const arah = arahData === -1 ? -1 : 1;
+      const rentang = { jalan: [slot.x - arah * 0.55, slot.x + arah * 0.55], 'jalan-masuk': [slot.x - arah * 1.2, slot.x], 'jalan-dekat': [slot.x - arah * 0.78, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 1.2] }[mode];
+      const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
+      const u = klem(lt / (s.sampai - s.mulai)), k = 0.7 * u + 0.3 * (u * u * (3 - 2 * u)); // hampir konstan, halus di ujung
+      const x = lerp(dari, ke, k);
+      // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan (78px dari 900px tinggi tokoh)
+      const ayunan = 78 / 900 * slot.tinggi;
+      const langkah = Math.round((Math.abs(x - dari) / (2 * ayunan) * Math.PI) % (2 * Math.PI) / (Math.PI / 24)) * (Math.PI / 24);
+      const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi; // badan naik-turun mengikuti langkah
+      panggung.kartu(id, 'tokoh',
+        { tangan: 'jalan', ...pose, langkah, arah, lirik: pose.lirik ?? arah, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
+        { x, y: -0.025 * slot.tinggi + bob, tinggi: slot.tinggi, putar: -arah * 0.03 });
+    };
     orang('k', T_.tokoh, s.tokoh === false ? false : { ...(s.tokoh || {}) }, 0);
     orang('t', T_.teman, { gaya: 'pendek', baju: '#ff8a2a', celana: '#55586a', ...(s.teman || {}) }, 1.3);
     const daftar = [].concat(s.prop || []);

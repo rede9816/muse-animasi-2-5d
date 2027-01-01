@@ -17,3 +17,11 @@ Tiap shot: `{ mulai, sampai, tempat:'warung:sore', tata, tokoh:{wajah,tangan,kan
 - Prop tambahan: motor, radio, koin, pin, wifi, atm, kode_bayar, telepon.
 - Engine menolak: tata sama berurutan, shot di luar 1-4,5 dtk, tempat terlalu sedikit, subtitle lebih dari 6 kata.
 - `stiker` maksimal 2 kata, paling banyak di 3 shot. Jangan buat papan nama atau label lain.
+
+## Gerak jalan
+`tokoh: { wajah, tangan, kanan, gerak:'jalan', arah:1 }` — karakter berjalan
+di dalam shot. `gerak`: `jalan` melintasi posisi tata, `jalan-masuk` masuk
+dari luar frame, `jalan-dekat` mendekat lalu berhenti di posisi tata,
+`jalan-keluar` pergi dari posisi tata. `arah` 1 = ke kanan, -1 = ke kiri.
+`dari`/`ke` opsional (x dunia, meter) menimpa rentang bawaan. Berlaku juga
+untuk `teman`. Contoh: `film/uji-jalan`.

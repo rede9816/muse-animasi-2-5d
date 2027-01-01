@@ -33,3 +33,16 @@ Kartu kartun bergaris tebal di dunia 3D (three.js). Semua digambar dengan kode. 
 - Jangan memotong atau mengubah suara narasi. Gambar yang mengikuti.
 - Tanpa merek, logo, karakter milik orang lain, atau orang nyata.
 - Jangan bilang "sudah dicek" kalau gambarnya belum dibuka.
+## Karakter jalan (2027-01-01, permintaan Bee)
+Tokoh/teman bisa berjalan di dalam shot, sebagai data:
+`tokoh: { wajah:'senang', gerak:'jalan', arah:1 }`
+- `gerak`: `jalan` (melintasi posisi tata), `jalan-masuk` (masuk dari luar
+  frame ke posisi tata), `jalan-dekat` (mendekat lalu berhenti di posisi
+  tata, mis. mendekati prop), `jalan-keluar` (pergi dari posisi tata).
+- `arah`: `1` ke kanan, `-1` ke kiri. Mata otomatis melirik searah jalan.
+- `dari`/`ke` (opsional, x dunia dalam meter) menimpa rentang bawaan.
+- Kaki melangkah bergantian, tangan berayun berlawanan kaki, badan
+  naik-turun halus; fase langkah dihitung dari jarak tempuh jadi kaki
+  tidak meluncur. `kanan:'tunjuk'` tetap bisa dipakai sambil jalan
+  (tangan kiri tetap berayun). Tanpa `gerak`, gambar sama seperti dulu.
+- Contoh: `film/uji-jalan`.
