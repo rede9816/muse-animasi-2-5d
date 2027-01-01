@@ -1,2 +1,2 @@
 uji-jalan
-# render ulang jalan depan/belakang putaran 2
+# render ulang jalan diperlambat dan dipendekkan
