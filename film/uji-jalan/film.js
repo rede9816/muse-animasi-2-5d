@@ -26,3 +26,5 @@ export default {
   ],
 };
 // Subtitle shot jalan otomatis diturunkan engine supaya kaki terlihat.
+
+// Putaran 2: rentang kedalaman diperbesar, ayunan kaki/tangan dipertegas.
