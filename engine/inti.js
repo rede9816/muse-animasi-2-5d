@@ -223,7 +223,7 @@ export async function buat(film, kanvas) {
         // gerak kedalaman: z berubah, perspektif kamera yang membesarkan/mengecilkan
         // tokoh dan menurunkan/menaikkan kakinya mengikuti lantai. Tinggi kartu tetap.
         const depan = mode === 'jalan-depan' ? 1 : -1;
-        const rentangZ = depan > 0 ? [-2.3, 0] : [0, -2.3];
+        const rentangZ = depan > 0 ? [-2.4, 0.3] : [0, -2.6];
         const zDari = typeof dariData === 'number' ? dariData : rentangZ[0], zKe = typeof keData === 'number' ? keData : rentangZ[1];
         const z = lerp(zDari, zKe, k);
         // arah yang ditulis eksplisit = diagonal: x ikut bergeser, tiba/pergi menyamping

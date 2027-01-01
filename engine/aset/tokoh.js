@@ -30,11 +30,11 @@ export function gambar(g, o = {}) {
       const p = langkah + (s > 0 ? 0 : Math.PI);
       const maju = Math.sin(p), angkat = Math.max(0, Math.cos(p)); // terangkat saat mengayun ke depan
       const fx = 300 + s * 58 + s * depan * maju * 16;
-      const fy = 862 + depan * maju * 34 - angkat * 52; // kaki depan lebih rendah di gambar
+      const fy = 862 + depan * maju * 46 - angkat * 58; // kaki depan lebih rendah di gambar
       const pinggul = [300 + s * 50, 738], lutut = [(pinggul[0] + fx) / 2 + s * 6, 802 - angkat * 34 + depan * maju * 12];
       garis(g, [pinggul, lutut, [fx, fy - 16]], TINTA, 64);
       garis(g, [pinggul, lutut, [fx, fy - 16]], kaki, 45);
-      sandal(fx, fy, 1 + depan * maju * 0.22); // sandal kaki depan lebih besar
+      sandal(fx, fy, 1 + depan * maju * 0.32); // sandal kaki depan lebih besar
     }
   } else {
     for (const s of [-arah, arah]) { // kaki jauh digambar dulu, kaki dekat menimpa
@@ -59,7 +59,7 @@ export function gambar(g, o = {}) {
     // tengah, dan telapaknya membesar; yang ke belakang naik dan mengecil.
     const ayunT = pose === 'jalan' && langkah != null ? Math.sin(langkah + (s > 0 ? Math.PI : 0)) : 0;
     const ujung = pose === 'jalan' && depan
-      ? [300 + s * 158 - s * depan * ayunT * 30, 650 + depan * ayunT * 42]
+      ? [300 + s * 158 - s * depan * ayunT * 38, 650 + depan * ayunT * 54]
       : pose === 'jalan'
         ? [300 + s * 158 + arah * ayunT * 78, 650 - Math.max(0, ayunT * arah) * 14]
         : { turun: [300 + s * 165, 665], angkat: [300 + s * 225, 355], pinggang: [300 + s * 110, 640], pegang: [300 + s * 52, 590], tunjuk: [300 + s * 235, 505] }[pose] || [300 + s * 165, 665];

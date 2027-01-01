@@ -27,7 +27,7 @@ masuk dari luar frame, `jalan-dekat` mendekat lalu berhenti di posisi tata,
 `gerak` kedalaman: `jalan-depan` dari jauh (kecil) mendekati kamera membesar
 lalu berhenti di posisi tata, `jalan-belakang` dari posisi tata menjauhi
 kamera mengecil. Untuk dua ini `dari`/`ke` adalah z dunia (meter, negatif =
-jauh, bawaan -2,3 ke 0 atau sebaliknya); `arah` opsional membuatnya diagonal
+jauh, bawaan -2,4 ke 0,3 atau 0 ke -2,6); `arah` opsional membuatnya diagonal
 depan-samping. Kaki melangkah bergantian (kaki depan lebih rendah dan
 sandalnya lebih besar), tangan berayun, badan naik-turun halus. Berlaku juga
 untuk `teman`. Contoh: `film/uji-jalan`.
