@@ -42,15 +42,27 @@ Tokoh/teman bisa berjalan di dalam shot, sebagai data:
   tata, mis. mendekati prop), `jalan-keluar` (pergi dari posisi tata).
 - `gerak` kedalaman: `jalan-depan` (dari jauh/kecil mendekati kamera membesar,
   berhenti di posisi tata), `jalan-belakang` (dari posisi tata menjauhi kamera
-  mengecil). Bukan samping terus — campur arah jalan antar-shot.
+  mengecil).
+- Aturan pakai (Bee 2027-01-02: "Jalan sesuai adegan, seperlunya saja"):
+  di film beneran karakter jalan hanya bila adegan membutuhkannya (masuk
+  ruangan, mendekati benda, pindah tempat), arah dipilih sesuai adegan
+  (samping/depan/belakang/diagonal), lambat santai jarak pendek. Bukan
+  pamer arah maju-mundur, termasuk di film uji (Bee 2027-01-02: "Ngapain
+  maju mundur depan belakang", lalu "Coba perbaiki dulu" + "Keduanya"):
+  film uji pun adegan cerita pendek, jalan hanya di shot yang butuh.
 - `arah`: `1` ke kanan, `-1` ke kiri. Mata otomatis melirik searah jalan.
   Pada gerak kedalaman `arah` opsional dan membuatnya diagonal depan-samping.
 - `dari`/`ke` (opsional, meter) menimpa rentang bawaan: x dunia untuk gerak
   samping, z dunia (negatif = jauh) untuk gerak kedalaman.
-- Kaki melangkah bergantian, tangan berayun berlawanan kaki, badan
-  naik-turun halus; fase langkah dihitung dari jarak tempuh jadi kaki
-  tidak meluncur. `kanan:'tunjuk'` tetap bisa dipakai sambil jalan
-  (tangan kiri tetap berayun). Tanpa `gerak`, gambar sama seperti dulu.
+- Gerak jalan natural (diperbaiki 2027-01-02): siklus menapak-mengayun —
+  kaki menapak bergerak mundur linear secepat badan (anti-meluncur), kaki
+  mengayun terangkat dengan lutut menekuk dan sandal miring (ujung naik saat
+  mengayun, toe-off saat di belakang); tangan berayun berlawanan kaki sesisi
+  dengan siku menekuk saat ke depan; badan tertinggi saat kaki berpapasan,
+  terendah saat terpisah, plus goyangan + miring ringan ke arah jalan;
+  mulai/berhenti halus dan langkah mengecil di ujung shot. Fase langkah dari
+  jarak tempuh. `kanan:'tunjuk'` tetap bisa dipakai sambil jalan (tangan
+  kiri tetap berayun). Tanpa `gerak`, gambar sama seperti dulu.
 - Bawaan jalan santai jarak pendek (Bee 2027-01-02: versi awal terlalu
   cepat dan kejauhan): rentang bawaan dipendekkan ±40-45%, tokoh mulai
   lebih dekat dan tetap relatif besar; kecepatan + frekuensi langkah ikut

@@ -1,32 +1,35 @@
-// Film uji kemampuan JALAN (permintaan Bee 2027-01-01): karakter benar-benar
-// berjalan di dalam shot, bukan cuma transisi/zoom antar-shot. Revisi kritik
-// Bee "Masa jalan ke samping mulu": sekarang juga jalan KE DEPAN (mendekati
-// kamera, membesar) dan KE BELAKANG (menjauhi kamera, mengecil), plus diagonal.
-// gerak sebagai data di tokoh/teman: 'jalan' | 'jalan-masuk' | 'jalan-dekat' |
-// 'jalan-keluar' (samping, arah 1 = kanan, -1 = kiri) dan 'jalan-depan' |
-// 'jalan-belakang' (kedalaman; arah opsional membuatnya diagonal).
+// Film uji jalan sebagai ADEGAN CERITA (Bee 2027-01-02: "Jalan sesuai adegan,
+// seperlunya saja", "Ngapain maju mundur depan belakang"). Bukan demo arah:
+// tokoh berangkat dari teras, jalan ke motor, mampir warung beli kopi, berhenti
+// ngopi sambil bicara, teman datang mendekat di halte, lalu penutup bicara.
+// Jalan hanya di shot yang adegannya butuh, arah sesuai adegan, lambat jarak
+// pendek (bawaan engine), tokoh cukup besar. Gerak jalan natural: kaki menapak
+// linear anti-meluncur, mengayun dengan lutut menekuk, tangan berlawanan kaki,
+// badan naik-turun + bergoyang halus, mulai/berhenti halus.
 // Musik+efek saja, tanpa narasi.
 export default {
   durasi: 14.4,
   subtitle: [
-    [0.1, 2.3, 'Sekarang jalan ke depan!'],
-    [2.5, 4.7, 'Lalu jalan ke belakang.'],
-    [4.9, 7.1, 'Diagonal juga bisa, nih.'],
-    [7.3, 9.5, 'Samping tetap bisa kok.'],
-    [9.7, 11.9, 'Ketemu teman di teras.'],
-    [12.1, 14.3, 'Gimana, lebih hidup nggak?'],
+    [0.1, 2.3, 'Pagi! Berangkat dulu ya.'],
+    [2.5, 4.7, 'Eh, motornya di sana.'],
+    [4.9, 7.1, 'Mampir warung, beli kopi.'],
+    [7.3, 9.5, 'Kopinya masih panas, mantap.'],
+    [9.7, 11.9, 'Eh, ketemu teman juga.'],
+    [12.1, 14.3, 'Jalanku sekarang natural nggak?'],
   ],
   shot: [
-    { mulai: 0, sampai: 2.4, tempat: 'jalan:pagi', tata: 'lebar', tokoh: { wajah: 'senang', gerak: 'jalan-depan' }, prop: 'motor', stiker: 'KE DEPAN!' },
-    { mulai: 2.4, sampai: 4.8, tempat: 'taman:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-belakang' }, prop: 'payung' },
-    { mulai: 4.8, sampai: 7.2, tempat: 'halte:siang', tata: 'lebar', tokoh: { wajah: 'biasa', gerak: 'jalan-depan', arah: 1 }, prop: 'motor' },
-    { mulai: 7.2, sampai: 9.6, tempat: 'warung:sore', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan', arah: 1, kanan: 'tunjuk' }, prop: 'kopi' },
-    { mulai: 9.6, sampai: 12.0, tempat: 'teras:sore', tata: 'berdua', tokoh: { wajah: 'senang', gerak: 'jalan-depan' }, teman: { wajah: 'senang', gerak: 'jalan-depan' } },
+    // keluar rumah: masuk frame dari kiri, berhenti di teras
+    { mulai: 0, sampai: 2.4, tempat: 'teras:pagi', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-masuk', arah: 1 }, prop: 'pot', stiker: 'BERANGKAT!' },
+    // jalan menyusuri jalan menuju motor sambil menunjuk
+    { mulai: 2.4, sampai: 4.8, tempat: 'jalan:pagi', tata: 'lebar', tokoh: { wajah: 'biasa', gerak: 'jalan', arah: 1, kanan: 'tunjuk' }, prop: 'motor' },
+    // mendekati warung/kopi lalu berhenti di depannya
+    { mulai: 4.8, sampai: 7.2, tempat: 'warung:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1 }, prop: 'kopi' },
+    // berhenti, ngopi sambil bicara (tidak jalan)
+    { mulai: 7.2, sampai: 9.6, tempat: 'warung:siang', tata: 'sedang', tokoh: { wajah: 'senang', tangan: 'pegang' }, prop: 'kopi' },
+    // di halte tokoh menunggu, teman datang mendekat dari kanan
+    { mulai: 9.6, sampai: 12.0, tempat: 'halte:sore', tata: 'berdua', tokoh: { wajah: 'senang' }, teman: { wajah: 'senang', gerak: 'jalan-dekat', arah: -1 } },
+    // penutup: berhenti bicara ke kamera (tidak jalan)
     { mulai: 12.0, sampai: 14.4, tempat: 'studio:siang', tata: 'muka', tokoh: { wajah: 'senang', kanan: 'tunjuk' }, prop: 'balon' },
   ],
 };
 // Subtitle shot jalan otomatis diturunkan engine supaya kaki terlihat.
-
-// Putaran 2: rentang kedalaman diperbesar, ayunan kaki/tangan dipertegas.
-// Revisi Bee 2027-01-02 (terlalu cepat, kejauhan): bawaan engine diperlambat
-// dan rentang dipendekkan ±40-45%, film ini memakai bawaan baru.

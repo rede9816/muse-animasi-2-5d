@@ -215,10 +215,18 @@ export async function buat(film, kanvas) {
         return;
       }
       const arah = arahData === -1 ? -1 : 1;
-      const u = klem(lt / (s.sampai - s.mulai)), k = 0.7 * u + 0.3 * (u * u * (3 - 2 * u)); // hampir konstan, halus di ujung
-      // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan (95px dari 900px tinggi tokoh)
-      const ayunan = 95 / 900 * slot.tinggi;
-      const faseLangkah = (jarak) => Math.round((jarak / (2 * ayunan) * Math.PI) % (2 * Math.PI) / (Math.PI / 24)) * (Math.PI / 24);
+      // mulai/berhenti halus: kecepatan di ujung separuh kecepatan rata-rata,
+      // di tengah 1,25x. kuat = amplop langkah (mengecil saat mulai/berhenti).
+      const u = klem(lt / (s.sampai - s.mulai)), k = 0.5 * u + 0.5 * (u * u * (3 - 2 * u));
+      const kuat = Math.min(1, 0.35 + 0.65 * (3 * u * (1 - u) / 0.75));
+      // fase langkah dari jarak tempuh: satu langkah = kaki menapak sejauh 2x ayunan
+      // (74px dari 900px tinggi tokoh, sama dengan amplitudo kaki di tokoh.js).
+      // Kedalaman memakai ayunan efektif lebih besar supaya frekuensi langkahnya
+      // wajar (jarak kedalaman lebih panjang dari jarak samping).
+      const ayunan = 74 / 900 * slot.tinggi, ayunanDalam = 112 / 900 * slot.tinggi;
+      const faseLangkah = (jarak, a = ayunan) => Math.round((jarak / (2 * a) * Math.PI) % (2 * Math.PI) / (Math.PI / 60)) * (Math.PI / 60);
+      // badan tertinggi saat kaki berpapasan, terendah saat kaki terpisah (tumpuan ganda)
+      const bobDari = (langkah) => (0.5 + 0.5 * Math.cos(2 * langkah)) * 0.014 * slot.tinggi * kuat;
       if (mode === 'jalan-depan' || mode === 'jalan-belakang') {
         // gerak kedalaman: z berubah, perspektif kamera yang membesarkan/mengecilkan
         // tokoh dan menurunkan/menaikkan kakinya mengikuti lantai. Tinggi kartu tetap.
@@ -231,21 +239,20 @@ export async function buat(film, kanvas) {
         const xDari = arahData === undefined || depan < 0 ? slot.x : slot.x - arah * 0.2;
         const xKe = arahData === undefined || depan > 0 ? slot.x : slot.x + arah * 0.2;
         const x = lerp(xDari, xKe, k);
-        const langkah = faseLangkah(Math.hypot(z - zDari, x - xDari));
-        const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi;
+        const langkah = faseLangkah(Math.hypot(z - zDari, x - xDari), ayunanDalam);
         panggung.kartu(id, 'tokoh',
-          { tangan: 'jalan', ...pose, langkah, arah: 1, depan, lirik: pose.lirik ?? 0, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
-          { x, y: -0.025 * slot.tinggi + bob, z, tinggi: slot.tinggi, putar: Math.sin(langkah) * 0.02 });
+          { tangan: 'jalan', ...pose, langkah, arah: 1, depan, kuat, lirik: pose.lirik ?? 0, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
+          { x, y: -0.025 * slot.tinggi + bobDari(langkah), z, tinggi: slot.tinggi, putar: Math.sin(langkah) * 0.015 * kuat });
         return;
       }
       const rentang = { jalan: [slot.x - arah * 0.32, slot.x + arah * 0.32], 'jalan-masuk': [slot.x - arah * 0.6, slot.x], 'jalan-dekat': [slot.x - arah * 0.3, slot.x], 'jalan-keluar': [slot.x, slot.x + arah * 0.6] }[mode];
       const dari = typeof dariData === 'number' ? dariData : rentang[0], ke = typeof keData === 'number' ? keData : rentang[1];
       const x = lerp(dari, ke, k);
       const langkah = faseLangkah(Math.abs(x - dari));
-      const bob = Math.abs(Math.sin(langkah)) * 0.016 * slot.tinggi; // badan naik-turun mengikuti langkah
       panggung.kartu(id, 'tokoh',
-        { tangan: 'jalan', ...pose, langkah, arah, lirik: pose.lirik ?? arah, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
-        { x, y: -0.025 * slot.tinggi + bob, tinggi: slot.tinggi, putar: -arah * 0.03 });
+        { tangan: 'jalan', ...pose, langkah, arah, kuat, lirik: pose.lirik ?? arah, bicara: id === 'k' ? bicara : 0, kedip: (t + fase) % 2.9 < 0.12 ? 1 : 0 },
+        // miring ringan ke arah jalan + goyangan badan mengikuti langkah
+        { x, y: -0.025 * slot.tinggi + bobDari(langkah), tinggi: slot.tinggi, putar: (-arah * 0.022 + Math.sin(langkah) * 0.016) * kuat });
     };
     orang('k', T_.tokoh, s.tokoh === false ? false : { ...(s.tokoh || {}) }, 0);
     orang('t', T_.teman, { gaya: 'pendek', baju: '#ff8a2a', celana: '#55586a', ...(s.teman || {}) }, 1.3);
