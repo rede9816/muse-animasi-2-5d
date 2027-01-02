@@ -19,11 +19,11 @@ export default {
   ],
   shot: [
     // keluar rumah: masuk frame dari kiri, berhenti di teras
-    { mulai: 0, sampai: 2.4, tempat: 'teras:pagi', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-masuk', arah: 1 }, prop: 'pot', stiker: 'BERANGKAT!' },
+    { mulai: 0, sampai: 2.4, tempat: 'teras:pagi', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-masuk', arah: 1, dari: -0.78 }, stiker: 'BERANGKAT!' },
     // jalan menyusuri jalan menuju motor sambil menunjuk
     { mulai: 2.4, sampai: 4.8, tempat: 'jalan:pagi', tata: 'lebar', tokoh: { wajah: 'biasa', gerak: 'jalan', arah: 1, kanan: 'tunjuk' }, prop: 'motor' },
     // mendekati warung/kopi lalu berhenti di depannya
-    { mulai: 4.8, sampai: 7.2, tempat: 'warung:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1 }, prop: 'kopi' },
+    { mulai: 4.8, sampai: 7.2, tempat: 'warung:siang', tata: 'samping', tokoh: { wajah: 'senang', gerak: 'jalan-dekat', arah: 1, dari: -0.7 }, prop: 'kopi' },
     // berhenti, ngopi sambil bicara (tidak jalan)
     { mulai: 7.2, sampai: 9.6, tempat: 'warung:siang', tata: 'sedang', tokoh: { wajah: 'senang', tangan: 'pegang' }, prop: 'kopi' },
     // di halte tokoh menunggu, teman datang mendekat dari kanan
