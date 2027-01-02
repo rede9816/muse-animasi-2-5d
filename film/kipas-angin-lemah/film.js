@@ -157,7 +157,7 @@ export default {
     { mulai: 22.9, sampai: 24.71, tempat: 'taman:malam', tata: 'samping', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "baling_kotor" },
     { mulai: 24.71, sampai: 26.24, tempat: 'kantor:malam', tata: 'lebar', tokoh: { wajah: 'sedih', kanan: 'tunjuk' }, prop: "kipas_kotor" },
     { mulai: 26.24, sampai: 28.07, tempat: 'warung:malam', tata: 'samping', tokoh: { wajah: 'curiga', kanan: 'tunjuk' }, prop: "kipas_kotor", silang: true },
-    { mulai: 28.07, sampai: 29.92, tempat: 'kamar:pagi', tata: 'samping', tokoh: { wajah: 'senang', kanan: 'tunjuk', gerak: 'jalan-dekat', arah: -1 }, prop: "charger" },
+    { mulai: 28.07, sampai: 29.92, tempat: 'kamar:pagi', tata: 'sedang', tokoh: { wajah: 'senang', kanan: 'tunjuk', gerak: 'jalan-dekat', arah: -1 }, prop: "charger" },
     { mulai: 29.92, sampai: 31.89, tempat: 'dapur:pagi', tata: 'prop', prop: "jaring_kotor" },
     { mulai: 31.89, sampai: 33.79, tempat: 'dapur:pagi', tata: 'samping', tokoh: { wajah: 'senang', kanan: 'tunjuk', gerak: 'jalan-dekat', arah: 1 }, prop: "ember_cuci" },
     { mulai: 33.79, sampai: 35.61, tempat: 'studio:pagi', tata: 'prop', prop: "ember_cuci" },
