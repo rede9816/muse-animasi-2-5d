@@ -1,2 +1,2 @@
 uji-jalan
-# render ulang jalan diperlambat dan dipendekkan
+# render penuh jalan natural adegan cerita
